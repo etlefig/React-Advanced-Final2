@@ -96,6 +96,19 @@
       "location": "Downtown Bowling Alley",
       "startTime": "2023-03-19T18:00:00.000Z",
       "endTime": "2023-03-19T21:00:00.000Z"
+    },
+    {
+      "id": "f6ce",
+      "title": "Groetjes",
+      "description": "Doe je het nu wel",
+      "image": "Hallo",
+      "location": "Test",
+      "startTime": "2026-02-24T04:44:00.000Z",
+      "endTime": "2026-03-14T13:10:00.000Z",
+      "categoryIds": [
+        1
+      ],
+      "createdBy": 1
     }
   ],
   "categories": [
@@ -111,5 +124,6 @@
       "id": "3",
       "name": "relaxation"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

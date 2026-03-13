@@ -39,7 +39,7 @@ export const Root = () => {
     },
   };
 
-  const reset = () => {
+  const resetForm = () => {
     setTitle("");
     setDescription("");
     setImage("");
@@ -47,6 +47,11 @@ export const Root = () => {
     setStartTime("");
     setEndTime("");
     setCategoryIds([]);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    resetForm();
   };
 
   const toggleCategory = (cid) => {
@@ -59,7 +64,12 @@ export const Root = () => {
   const onSubmitAdd = async (e) => {
     e.preventDefault();
 
-    if (!title.trim() || !description.trim() || !image.trim() || !location.trim()) {
+    if (
+      !title.trim() ||
+      !description.trim() ||
+      !image.trim() ||
+      !location.trim()
+    ) {
       toaster.create({
         title: "Vul alle velden in",
         type: "error",
@@ -79,10 +89,20 @@ export const Root = () => {
       return;
     }
 
-    const startIso = new Date(startTime).toISOString();
-    const endIso = new Date(endTime).toISOString();
+    const start = new Date(startTime);
+    const end = new Date(endTime);
 
-    if (new Date(endIso) <= new Date(startIso)) {
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      toaster.create({
+        title: "Vul een geldige start- en eindtijd in",
+        type: "error",
+        duration: 3000,
+        closable: true,
+      });
+      return;
+    }
+
+    if (end <= start) {
       toaster.create({
         title: "Eindtijd moet na starttijd liggen",
         type: "error",
@@ -107,8 +127,8 @@ export const Root = () => {
       description: description.trim(),
       image: image.trim(),
       location: location.trim(),
-      startTime: startIso,
-      endTime: endIso,
+      startTime: start.toISOString(),
+      endTime: end.toISOString(),
       categoryIds,
       createdBy: 1,
     });
@@ -122,8 +142,7 @@ export const Root = () => {
         closable: true,
       });
 
-      setShowForm(false);
-      reset();
+      closeForm();
     } else {
       toaster.create({
         title: "Opslaan mislukt",
@@ -143,6 +162,7 @@ export const Root = () => {
           spacing={4}
           mb={6}
           align={{ base: "stretch", md: "center" }}
+          justify="space-between"
         >
           <Stack direction="row" spacing={4} align="center">
             <Text as={Link} to="/events">
@@ -154,7 +174,13 @@ export const Root = () => {
           </Stack>
 
           <Button
-            onClick={() => setShowForm((v) => !v)}
+            onClick={() => {
+              if (showForm) {
+                closeForm();
+              } else {
+                setShowForm(true);
+              }
+            }}
             alignSelf={{ base: "flex-start", md: "auto" }}
           >
             {showForm ? "Cancel" : "Add Event"}
@@ -165,11 +191,12 @@ export const Root = () => {
           <Container maxW={{ base: "100%", md: "640px", lg: "720px" }} px={0}>
             <Box
               as="form"
+              noValidate
               onSubmit={onSubmitAdd}
               borderWidth="1px"
               borderColor="gray.200"
               borderRadius="md"
-              p={4}
+              p={{ base: 4, md: 5 }}
               mb={6}
             >
               <Heading size="md" mb={4}>
@@ -189,6 +216,7 @@ export const Root = () => {
                 <FormControl isRequired>
                   <FormLabel>Description</FormLabel>
                   <Textarea
+                    rows={4}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     {...inputProps}
@@ -253,15 +281,9 @@ export const Root = () => {
                   </Stack>
                 </FormControl>
 
-                <Stack direction="row" spacing={3}>
+                <Stack direction={{ base: "column", sm: "row" }} spacing={3}>
                   <Button type="submit">Save</Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setShowForm(false);
-                      reset();
-                    }}
-                  >
+                  <Button variant="outline" onClick={closeForm}>
                     Cancel
                   </Button>
                 </Stack>

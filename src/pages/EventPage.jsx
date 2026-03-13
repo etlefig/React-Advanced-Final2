@@ -23,6 +23,7 @@ import {
   Tag,
   Text,
   Textarea,
+  useColorModeValue,
 } from "@chakra-ui/react";
 import { useAppData } from "../components/AppDataContext";
 import { toaster } from "../components/ui/toaster";
@@ -48,6 +49,8 @@ export const EventPage = () => {
     updateEvent,
     deleteEvent,
   } = useAppData();
+
+  const metaTextColor = useColorModeValue("gray.600", "gray.300");
 
   const event = useMemo(
     () => events.find((e) => String(e.id) === String(id)),
@@ -254,7 +257,7 @@ export const EventPage = () => {
             <Stack spacing={3}>
               <Heading size="lg">{event.title}</Heading>
 
-              <Text color="gray.600">
+              <Text color={metaTextColor}>
                 {new Date(event.startTime).toLocaleString()} –{" "}
                 {new Date(event.endTime).toLocaleString()}
               </Text>

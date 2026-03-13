@@ -13,18 +13,91 @@ import {
   Stack,
   Tag,
   Text,
+  useColorModeValue,
 } from "@chakra-ui/react";
 import { useAppData } from "../components/AppDataContext";
 
+const EventCard = ({ event, categoryById, metaTextColor }) => (
+  <Box
+    as={RouterLink}
+    to={`/events/${event.id}`}
+    borderWidth="1px"
+    borderColor="gray.200"
+    borderRadius="md"
+    overflow="hidden"
+    _hover={{ transform: "translateY(-2px)", textDecoration: "none" }}
+    transition="transform 0.1s ease-in-out"
+    h="100%"
+    display="flex"
+    flexDirection="column"
+  >
+    {event.image ? (
+      <Image
+        src={event.image}
+        alt={event.title}
+        w="100%"
+        h="220px"
+        objectFit="cover"
+      />
+    ) : (
+      <Box h="220px" bg="gray.100" />
+    )}
+
+    <Box p={4} flex="1">
+      <Stack spacing={2} h="100%">
+        <Heading size="md" noOfLines={1}>
+          {event.title}
+        </Heading>
+
+        <Text noOfLines={3} minH="72px">
+          {event.description}
+        </Text>
+
+        <Text fontSize="sm" color={metaTextColor} minH="40px">
+          {new Date(event.startTime).toLocaleString()} –{" "}
+          {new Date(event.endTime).toLocaleString()}
+        </Text>
+
+        <Stack direction="row" spacing={2} wrap="wrap" pt={1}>
+          {(event.categoryIds || []).map((cid) => {
+            const name = categoryById.get(String(cid)) || `#${cid}`;
+            return (
+              <Tag key={`${event.id}-${cid}`} size="sm">
+                {name}
+              </Tag>
+            );
+          })}
+        </Stack>
+      </Stack>
+    </Box>
+  </Box>
+);
+
 const SkeletonCard = () => (
-  <Box borderWidth="1px" borderColor="gray.200" borderRadius="md" overflow="hidden">
+  <Box
+    borderWidth="1px"
+    borderColor="gray.200"
+    borderRadius="md"
+    overflow="hidden"
+    h="100%"
+    display="flex"
+    flexDirection="column"
+  >
     <Skeleton h="220px" w="100%" />
-    <Box p={4}>
-      <Stack spacing={3}>
-        <Skeleton h="18px" w="60%" />
-        <Skeleton h="12px" w="90%" />
-        <Skeleton h="12px" w="75%" />
-        <Skeleton h="12px" w="50%" />
+
+    <Box p={4} flex="1">
+      <Stack spacing={2} h="100%">
+        <Skeleton h="24px" w="70%" />
+        <Skeleton h="18px" w="100%" />
+        <Skeleton h="18px" w="95%" />
+        <Skeleton h="18px" w="80%" />
+        <Skeleton h="16px" w="85%" />
+        <Skeleton h="16px" w="70%" />
+
+        <Stack direction="row" spacing={2} pt={1}>
+          <Skeleton h="22px" w="70px" borderRadius="md" />
+          <Skeleton h="22px" w="85px" borderRadius="md" />
+        </Stack>
       </Stack>
     </Box>
   </Box>
@@ -34,7 +107,9 @@ export const EventsPage = () => {
   const { events = [], categories = [], categoryById, isLoading } = useAppData();
 
   const [query, setQuery] = useState("");
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState([]); // numbers
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState([]);
+
+  const metaTextColor = useColorModeValue("gray.600", "gray.300");
 
   const inputProps = {
     variant: "outline",
@@ -52,7 +127,7 @@ export const EventsPage = () => {
         (event.title || "").toLowerCase().includes(q) ||
         (event.description || "").toLowerCase().includes(q);
 
-      const eCats = (event.categoryIds || []).map(Number); // numbers
+      const eCats = (event.categoryIds || []).map(Number);
       const matchesCats =
         selectedCategoryIds.length === 0 ||
         selectedCategoryIds.every((id) => eCats.includes(id));
@@ -69,7 +144,7 @@ export const EventsPage = () => {
   };
 
   return (
-    <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
+    <Container maxW="container.xl" px={{ base: 4, md: 6 }} py={{ base: 4, md: 6 }}>
       <Box>
         <Heading size="lg" mb={6}>
           Events
@@ -81,7 +156,6 @@ export const EventsPage = () => {
           flexDirection={{ base: "column", lg: "row" }}
           alignItems="flex-start"
         >
-          {/* Filters */}
           <Box
             w={{ base: "100%", lg: "320px" }}
             borderWidth="1px"
@@ -122,71 +196,29 @@ export const EventsPage = () => {
             </Stack>
           </Box>
 
-          {/* List */}
           <Box flex="1" w="100%">
             {isLoading ? (
               <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={6}>
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
+                {Array.from({ length: 9 }).map((_, index) => (
+                  <SkeletonCard key={index} />
+                ))}
               </SimpleGrid>
             ) : (
               <>
                 <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={6}>
                   {filteredEvents.map((event) => (
-                    <Box
+                    <EventCard
                       key={event.id}
-                      as={RouterLink}
-                      to={`/events/${event.id}`}
-                      borderWidth="1px"
-                      borderColor="gray.200"
-                      borderRadius="md"
-                      overflow="hidden"
-                      _hover={{ transform: "translateY(-2px)", textDecoration: "none" }}
-                      transition="transform 0.1s ease-in-out"
-                    >
-                      {event.image ? (
-                        <Image
-                          src={event.image}
-                          alt={event.title}
-                          w="100%"
-                          h="220px"
-                          objectFit="cover"
-                        />
-                      ) : (
-                        <Box h="220px" bg="gray.100" />
-                      )}
-
-                      <Box p={4}>
-                        <Stack spacing={2}>
-                          <Heading size="md" noOfLines={1}>
-                            {event.title}
-                          </Heading>
-
-                          <Text noOfLines={3}>{event.description}</Text>
-
-                          <Text fontSize="sm" color="gray.600">
-                            {new Date(event.startTime).toLocaleString()} –{" "}
-                            {new Date(event.endTime).toLocaleString()}
-                          </Text>
-
-                          <Stack direction="row" spacing={2} wrap="wrap">
-                            {(event.categoryIds || []).map((cid) => {
-                              const name = categoryById.get(String(cid)) || `#${cid}`;
-                              return (
-                                <Tag key={`${event.id}-${cid}`} size="sm">
-                                  {name}
-                                </Tag>
-                              );
-                            })}
-                          </Stack>
-                        </Stack>
-                      </Box>
-                    </Box>
+                      event={event}
+                      categoryById={categoryById}
+                      metaTextColor={metaTextColor}
+                    />
                   ))}
                 </SimpleGrid>
 
-                {filteredEvents.length === 0 && <Text mt={4}>Geen events gevonden.</Text>}
+                {filteredEvents.length === 0 && (
+                  <Text mt={4}>Geen events gevonden.</Text>
+                )}
               </>
             )}
           </Box>
